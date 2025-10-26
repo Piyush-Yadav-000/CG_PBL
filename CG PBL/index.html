@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animated Bicycle Scene (Responsive C++ Replica)</title>
+  <style>
+    body {
+      margin: 0;
+      background: #add8e6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    canvas {
+      background: #add8e6;
+      border: 3px solid black;
+      width: 100%;
+      max-width: 900px;
+      height: auto;
+      image-rendering: pixelated;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" width="640" height="480"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    let pedalAngle = 0;
+    let spokeAngle = 0;
+    let cycleX = 50;
+    const groundY = 370;
+    const baseWidth = 640;
+    const baseHeight = 480;
+
+    // Responsive resizing
+    function resizeCanvas() {
+      const scale = Math.min(window.innerWidth / baseWidth, window.innerHeight / baseHeight);
+      canvas.width = baseWidth * scale;
+      canvas.height = baseHeight * scale;
+      ctx.scale(scale, scale);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function drawForestBackground() {
+      ctx.fillStyle = "#ADD8E6";
+      ctx.fillRect(0, 0, baseWidth, 200);
+
+      // Sun
+      ctx.fillStyle = "yellow";
+      ctx.beginPath();
+      ctx.arc(560, 60, 40, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hills
+      ctx.fillStyle = "#90EE90";
+      ctx.beginPath();
+      ctx.ellipse(150, 220, 180, 60, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "green";
+      ctx.beginPath();
+      ctx.ellipse(450, 230, 220, 80, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Grass
+      ctx.fillStyle = "green";
+      ctx.fillRect(0, 250, baseWidth, 150);
+
+      // Soil
+      ctx.fillStyle = "#A0522D";
+      ctx.fillRect(0, 400, baseWidth, 80);
+
+      // Trees
+      for (let i = 50; i <= 600; i += 150) {
+        ctx.fillStyle = "#8B4513";
+        ctx.fillRect(i, 170, 20, 130);
+
+        ctx.fillStyle = "green";
+        ctx.beginPath();
+        ctx.ellipse(i + 10, 150, 30, 25, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#90EE90";
+        ctx.beginPath();
+        ctx.ellipse(i + 10, 140, 20, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Rocks
+      ctx.fillStyle = "gray";
+      ctx.beginPath();
+      ctx.ellipse(120, 350, 20, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(500, 355, 25, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawWheel(x, y, r, spokeAngle) {
+      ctx.fillStyle = "black";
+      ctx.beginPath();
+      ctx.arc(x, y, r + 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "lightgray";
+      ctx.beginPath();
+      ctx.arc(x, y, r - 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "white";
+      for (let a = 0; a < 360; a += 45) {
+        const rad = (a + spokeAngle) * Math.PI / 180;
+        const x1 = x + (r - 4) * Math.cos(rad);
+        const y1 = y + (r - 4) * Math.sin(rad);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      }
+    }
+
+    function drawCycleAndRider(x, y, pedalAngle, spokeAngle) {
+      const wheelRadius = 25;
+
+      drawWheel(x, y, wheelRadius, spokeAngle);
+      drawWheel(x + 100, y, wheelRadius, spokeAngle);
+
+      // Frame
+      ctx.strokeStyle = "red";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 50, y - 40);
+      ctx.lineTo(x + 100, y);
+      ctx.moveTo(x + 25, y);
+      ctx.lineTo(x + 75, y);
+      ctx.moveTo(x + 50, y - 40);
+      ctx.lineTo(x + 50, y);
+      ctx.stroke();
+
+      // Yellow frame line
+      ctx.strokeStyle = "yellow";
+      ctx.beginPath();
+      ctx.moveTo(x + 25, y);
+      ctx.lineTo(x + 50, y - 40);
+      ctx.stroke();
+
+      // Seat
+      ctx.fillStyle = "blue";
+      ctx.fillRect(x + 35, y - 55, 15, 5);
+
+      // Handle
+      ctx.strokeStyle = "cyan";
+      ctx.beginPath();
+      ctx.moveTo(x + 100, y);
+      ctx.lineTo(x + 115, y - 35);
+      ctx.lineTo(x + 130, y - 35);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x + 130, y - 35, 3, 0, Math.PI * 2);
+      ctx.fillStyle = "cyan";
+      ctx.fill();
+
+      // Pedal
+      const crankX = x + 50;
+      const crankY = y;
+      const pedalLen = 15;
+      const rad = pedalAngle * Math.PI / 180;
+      const pedalX = crankX + pedalLen * Math.cos(rad);
+      const pedalY = crankY + pedalLen * Math.sin(rad);
+
+      ctx.strokeStyle = "white";
+      ctx.beginPath();
+      ctx.moveTo(crankX, crankY);
+      ctx.lineTo(pedalX, pedalY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(pedalX, pedalY, 3, 0, Math.PI * 2);
+      ctx.fillStyle = "yellow";
+      ctx.fill();
+
+      // Rider
+      const bodyX = x + 45;
+      const bodyY = y - 70;
+
+      // Head
+      ctx.fillStyle = "magenta";
+      ctx.beginPath();
+      ctx.ellipse(bodyX, bodyY - 20, 10, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Helmet
+      ctx.fillStyle = "blue";
+      ctx.beginPath();
+      ctx.arc(bodyX, bodyY - 25, 11, Math.PI, 0);
+      ctx.fill();
+
+      // Body
+      ctx.strokeStyle = "blue";
+      ctx.beginPath();
+      ctx.moveTo(bodyX, bodyY - 10);
+      ctx.lineTo(bodyX, bodyY + 15);
+      ctx.stroke();
+
+      // Arms
+      ctx.beginPath();
+      ctx.moveTo(bodyX, bodyY);
+      ctx.lineTo(x + 105, y - 25);
+      ctx.stroke();
+
+      // Legs
+      const kneeX = bodyX;
+      const kneeY = bodyY + 10 + 5 * Math.sin(rad);
+      ctx.strokeStyle = "black";
+      ctx.beginPath();
+      ctx.moveTo(bodyX, bodyY + 15);
+      ctx.lineTo(kneeX, kneeY);
+      ctx.lineTo(pedalX, pedalY);
+      ctx.stroke();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, baseWidth, baseHeight);
+      drawForestBackground();
+      drawCycleAndRider(cycleX, groundY, pedalAngle, spokeAngle);
+
+      pedalAngle = (pedalAngle + 20) % 360;
+      spokeAngle = (spokeAngle + 25) % 360;
+      cycleX += 2;
+      if (cycleX > baseWidth + 100) cycleX = -150;
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
